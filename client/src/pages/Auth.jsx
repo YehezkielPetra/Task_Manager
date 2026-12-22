@@ -344,7 +344,7 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-[13px] font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#2563eb] dark:hover:text-[#3b82f6] transition-colors duration-150"
+              className="text-[13px] font-medium text-[#2563eb] dark:text-[#60a5fa] hover:text-[#1d4ed8] dark:hover:text-[#93c5fd] hover:underline transition-colors duration-150"
             >
               {isLogin ? t.auth.switchToRegister : t.auth.switchToLogin}
             </button>
