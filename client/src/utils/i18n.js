@@ -50,6 +50,8 @@ const translations = {
       loginSuccessText: 'Signed in as',
       registerSuccessTitle: 'Account created',
       registerSuccessText: 'Your account is ready. Sign in to continue',
+      registerConfirmEmailText:
+        'Check your email inbox to confirm your account before signing in',
       errorTitle: 'Request failed',
       connectionError: 'Could not reach the server',
     },
@@ -321,6 +323,8 @@ const translations = {
       loginSuccessText: 'Masuk sebagai',
       registerSuccessTitle: 'Akun terdaftar',
       registerSuccessText: 'Akun Anda siap digunakan. Silakan masuk',
+      registerConfirmEmailText:
+        'Periksa kotak masuk email Anda untuk mengonfirmasi akun sebelum masuk',
       errorTitle: 'Permintaan gagal',
       connectionError: 'Tidak dapat terhubung ke server',
     },

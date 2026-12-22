@@ -1,54 +1,24 @@
-# Task Management System (Kanban Board)
+# Task.Flow — Task Management System
 
-Stack: **React (Vite + Tailwind)** · **FastAPI** · **PostgreSQL (Local)**
+Stack: **React (Vite + Tailwind)** · **Supabase (Auth + PostgreSQL + RLS)**
 
-Fitur: login/register (JWT), Kanban (`todo` / `in progress` / `done`), history, profil + foto, dark mode, tim (undang, terima, kick, bubarkan), tugas tim, dan hapus akun.
+## Running Locally
 
-## Cara Menjalankan Secara Lokal (1 Perintah)
-
-Folder ini sudah dilengkapi portable PostgreSQL 16.9 (`.pgsql/`), data directory (`.pgdata/`), virtual environment Python (`backend/.venv/`), dan `client/node_modules/`.
-
-Jalankan di PowerShell dari root folder proyek:
-
-```powershell
-.\start-local.ps1
-```
-
-Layanan yang aktif:
-- **Frontend (React):** http://localhost:5173
-- **Backend (FastAPI):** http://localhost:5000
-- **API Docs (Swagger):** http://localhost:5000/docs
-- **PostgreSQL (Local):** `localhost:5433`, database `task_management` (user/pass: `postgres`/`postgres`)
-
-Untuk menghentikan PostgreSQL lokal:
-
-```powershell
-.\stop-local.ps1
-```
-
-## Menjalankan Manual (Per Service)
-
-### 1. PostgreSQL Lokal
-```powershell
-.\.pgsql\bin\pg_ctl.exe -D .pgdata -l .pg.log -o "-p 5433" -w start
-```
-Tabel (`users`, `teams`, `team_members`, `tasks`) dibuat otomatis oleh FastAPI saat start.
-
-### 2. Backend (FastAPI)
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 5000
-```
-
-### 3. Frontend (React)
 ```powershell
 cd client
+npm install
 npm run dev
 ```
-Frontend memakai `http://localhost:5000/api` secara default (ubah dengan `VITE_API_URL` jika perlu).
 
-## Menjalankan Automated Tests (Backend)
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m pytest -v
+Make sure `client/.env` contains:
+```env
+VITE_SUPABASE_URL=https://sjvusttjdaxhluvqawqk.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
 ```
+
+## Deploying to Vercel
+
+1. Push this repository to GitHub.
+2. Import the repo on [vercel.com](https://vercel.com) with **Root Directory** set to `client`.
+3. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+4. Deploy — no separate backend server is required.

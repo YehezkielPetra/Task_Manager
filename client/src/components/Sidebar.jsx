@@ -124,7 +124,7 @@ const SidebarContent = ({ active, setPage, onCloseMobile, isMobile }) => {
       <div className="pt-4 mt-4 border-t border-black/[0.08] dark:border-white/[0.08] px-3 flex items-center justify-between text-[12px] text-[#737373] dark:text-[#85858b]">
         <span className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] dark:bg-[#4cc38a]" />
-          <span>Local Postgres</span>
+          <span>Supabase Cloud</span>
         </span>
         <span className="font-mono tabular-nums">v2.0</span>
       </div>

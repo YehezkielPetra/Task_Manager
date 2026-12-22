@@ -281,7 +281,7 @@ const KanbanBoard = ({ token, user }) => {
             tags: form.tags,
             due_date: form.due_date || null,
             clear_due_date: !form.due_date,
-            assignee_id: form.assignee_id ? Number(form.assignee_id) : null,
+            assignee_id: form.assignee_id || null,
             clear_assignee: !form.assignee_id,
           },
           { headers: { Authorization: `Bearer ${token}` } }
@@ -301,7 +301,7 @@ const KanbanBoard = ({ token, user }) => {
             due_date: form.due_date || null,
             team_id: form.team_id ? Number(form.team_id) : null,
             assignee_id:
-              form.team_id && form.assignee_id ? Number(form.assignee_id) : null,
+              form.team_id && form.assignee_id ? form.assignee_id : null,
           },
           { headers: { Authorization: `Bearer ${token}` } }
         );

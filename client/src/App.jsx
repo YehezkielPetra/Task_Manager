@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { supabase } from './utils/supabase';
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -41,7 +42,8 @@ function App() {
     }
   }, [isDarkMode]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setToken(null);
@@ -51,6 +53,33 @@ function App() {
   };
 
   useEffect(() => {
+    // Sync Supabase Auth session on boot and on token refresh/sign-out
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.access_token) {
+        setToken(session.access_token);
+        localStorage.setItem('token', session.access_token);
+      } else {
+        setToken(null);
+        setUser(null);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        setToken(null);
+        setUser(null);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      } else if (session?.access_token) {
+        setToken(session.access_token);
+        localStorage.setItem('token', session.access_token);
+      }
+    });
+
     const onUnauthorized = () => {
       setToken(null);
       setUser(null);
@@ -58,8 +87,10 @@ function App() {
       setMobileMenuOpen(false);
     };
     window.addEventListener('taskflow:unauthorized', onUnauthorized);
-    return () =>
+    return () => {
+      subscription.unsubscribe();
       window.removeEventListener('taskflow:unauthorized', onUnauthorized);
+    };
   }, []);
 
   const handleSelectPage = (page) => {

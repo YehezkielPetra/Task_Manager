@@ -109,7 +109,9 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
         Swal.fire({
           icon: 'success',
           title: t.auth.registerSuccessTitle,
-          text: t.auth.registerSuccessText,
+          text: res.data?.needsEmailConfirm
+            ? t.auth.registerConfirmEmailText
+            : t.auth.registerSuccessText,
           confirmButtonColor: '#2563eb',
         });
         setIsLogin(true);

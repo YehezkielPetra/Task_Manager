@@ -453,7 +453,7 @@ const Teams = ({ token }) => {
                         {m.username}
                       </p>
                       <p className="font-mono text-[12px] text-[#737373] dark:text-[#85858b] tabular-nums">
-                        USR-{m.id}
+                        USR-{String(m.id).slice(0, 6)}
                       </p>
                     </div>
                   </div>
