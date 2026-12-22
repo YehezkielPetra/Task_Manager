@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
-import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
+import { Moon, Sun, Eye, EyeOff, Mail } from 'lucide-react';
 import api from '../utils/api';
 import { useLanguage } from '../utils/i18n';
 import RubberSegment from '../components/RubberSegment';
@@ -60,12 +60,47 @@ const FloatingField = ({
 const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
   const { lang, setLang, t } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
     password: '',
     rePassword: '',
   });
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined;
+    const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const handleResendConfirmation = async () => {
+    if (!pendingConfirmEmail || resendCooldown > 0 || resending) return;
+    try {
+      setResending(true);
+      await api.post('/resend-confirmation', { email: pendingConfirmEmail });
+      setResendCooldown(60);
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: t.auth.resendSentToast,
+        timer: 2000,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      Swal.fire({
+        icon: 'error',
+        title: t.auth.errorTitle,
+        text: err.response?.data?.message || t.auth.connectionError,
+        confirmButtonColor: '#dc2626',
+      });
+    } finally {
+      setResending(false);
+    }
+  };
 
   const validateEmail = (email) =>
     String(email)
@@ -104,8 +139,12 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
       Swal.close();
 
       if (isLogin) {
+        setPendingConfirmEmail('');
         onSignInSuccess(res.data.token, res.data.user);
       } else {
+        if (res.data?.needsEmailConfirm) {
+          setPendingConfirmEmail(res.data.email || formData.email.trim());
+        }
         Swal.fire({
           icon: 'success',
           title: t.auth.registerSuccessTitle,
@@ -117,6 +156,12 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
         setIsLogin(true);
       }
     } catch (err) {
+      if (
+        err.response?.data?.code === 'EMAIL_NOT_CONFIRMED' &&
+        err.response?.data?.email
+      ) {
+        setPendingConfirmEmail(err.response.data.email);
+      }
       Swal.fire({
         icon: 'error',
         title: t.auth.errorTitle,
@@ -179,6 +224,38 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
               {isLogin ? t.auth.signInSubtitle : t.auth.registerSubtitle}
             </p>
           </div>
+
+          {pendingConfirmEmail && isLogin && (
+            <div className="mb-5 p-3.5 rounded-[10px] bg-[#2563eb]/[0.07] dark:bg-[#3b82f6]/[0.12] border border-[#2563eb]/20 dark:border-[#3b82f6]/25 space-y-2">
+              <div className="flex items-start gap-2.5">
+                <Mail
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-[#2563eb] dark:text-[#3b82f6] shrink-0 mt-0.5"
+                />
+                <div className="text-[12px] leading-relaxed text-[#171717] dark:text-[#ededed]">
+                  <p className="font-medium">{t.auth.confirmBannerTitle}</p>
+                  <p className="text-[#525252] dark:text-[#a1a1a6] mt-0.5">
+                    {t.auth.confirmBannerBody}{' '}
+                    <span className="font-mono text-[#171717] dark:text-[#ededed] break-all">
+                      {pendingConfirmEmail}
+                    </span>
+                    . {t.auth.confirmBannerHint}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={resendCooldown > 0 || resending}
+                onClick={handleResendConfirmation}
+                className="text-[12px] font-medium text-[#2563eb] dark:text-[#3b82f6] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed font-mono tabular-nums"
+              >
+                {resendCooldown > 0
+                  ? `${t.auth.resendWait} ${resendCooldown}s`
+                  : t.auth.resendEmail}
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <FloatingField

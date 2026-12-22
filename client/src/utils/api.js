@@ -341,7 +341,10 @@ const api = {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username } },
+        options: {
+          data: { username },
+          emailRedirectTo: window.location.origin,
+        },
       });
       if (error) {
         throw apiError(400, error.message, error.message);
@@ -349,6 +352,7 @@ const api = {
       return {
         data: {
           message: 'Account created',
+          email,
           needsEmailConfirm: !data.session,
         },
       };
@@ -379,11 +383,14 @@ const api = {
       if (error || !data.session || !data.user) {
         const msg = error?.message || 'Incorrect password';
         if (msg.toLowerCase().includes('email not confirmed')) {
-          throw apiError(
+          const e = apiError(
             401,
             'Please confirm your email address before signing in',
             'Silakan konfirmasi email Anda terlebih dahulu sebelum masuk'
           );
+          e.response.data.code = 'EMAIL_NOT_CONFIRMED';
+          e.response.data.email = email;
+          throw e;
         }
         throw apiError(401, 'Incorrect password', 'Password salah');
       }
@@ -400,6 +407,20 @@ const api = {
           },
         },
       };
+    }
+
+    if (path === '/resend-confirmation') {
+      const email = (body.email || '').trim();
+      if (!email) {
+        throw apiError(400, 'Email is required', 'Email wajib diisi');
+      }
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw apiError(400, error.message, error.message);
+      return { data: { message: 'Confirmation email resent' } };
     }
 
     const user = await requireUser();
