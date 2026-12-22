@@ -4,6 +4,7 @@ import { Moon, Sun, Eye, EyeOff, Mail } from 'lucide-react';
 import api from '../utils/api';
 import { useLanguage } from '../utils/i18n';
 import RubberSegment from '../components/RubberSegment';
+import GradientASCII from '../components/GradientASCII';
 
 const FloatingField = ({
   id,
@@ -172,9 +173,30 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fafafa] dark:bg-[#141415] text-[#171717] dark:text-[#ededed] px-4 py-6 transition-colors duration-200 ease-unslop">
+    <div className="relative min-h-screen flex flex-col bg-[#fafafa] dark:bg-[#141415] text-[#171717] dark:text-[#ededed] px-4 py-6 overflow-hidden transition-colors duration-200 ease-unslop">
+      {/* Interactive WebGL ASCII Background matched to Task.Flow Cobalt + Graphite palette */}
+      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <GradientASCII
+          colors={
+            isDarkMode
+              ? ['#1e3a8a', '#2563eb', '#3b82f6', '#93c5fd']
+              : ['#1d4ed8', '#2563eb', '#60a5fa', '#dbeafe']
+          }
+          shape="horizon"
+          characters=" =+xX0S8#@"
+          cellSize={18}
+          density={0.8}
+          glyphOpacity={isDarkMode ? 0.85 : 0.72}
+          gradientOpacity={isDarkMode ? 0.88 : 0.75}
+          glow={isDarkMode ? 0.2 : 0.1}
+          lightMode={!isDarkMode}
+          mouseInteraction
+          clickEffect="wave"
+        />
+      </div>
+
       {/* Top utility bar */}
-      <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-[6px] bg-[#2563eb] flex items-center justify-center text-white text-[13px] font-semibold">
             T
@@ -214,8 +236,8 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
       </div>
 
       {/* Centered Auth Card */}
-      <div className="flex-1 flex items-center justify-center py-8">
-        <div className="w-full max-w-[400px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] rounded-[16px] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none page-enter">
+      <div className="relative z-10 flex-1 flex items-center justify-center py-8">
+        <div className="w-full max-w-[400px] bg-white/92 dark:bg-[#19191b]/92 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] rounded-[16px] p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-none page-enter">
           <div className="mb-6">
             <h1 className="text-[24px] font-medium tracking-[-0.02em] leading-[1.2] text-[#171717] dark:text-[#ededed]">
               {isLogin ? t.auth.signInTitle : t.auth.registerTitle}
