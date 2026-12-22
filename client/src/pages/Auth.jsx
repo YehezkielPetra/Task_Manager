@@ -29,13 +29,13 @@ const FloatingField = ({
         required={required}
         value={value}
         onChange={onChange}
-        className={`peer w-full h-11 pl-3.5 ${
+        className={`peer w-full h-[52px] pt-4 pb-1.5 pl-3.5 ${
           isPassword ? 'pr-10' : 'pr-3.5'
-        } rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.12] dark:border-white/[0.12] text-[14px] text-[#171717] dark:text-[#ededed] focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20 transition-colors duration-150`}
+        } rounded-[10px] bg-white/70 dark:bg-[#141415]/55 backdrop-blur-md border border-black/[0.12] dark:border-white/[0.14] text-[14px] text-[#171717] dark:text-[#ededed] focus:outline-none focus:border-[#2563eb] dark:focus:border-[#60a5fa] focus:ring-2 focus:ring-[#2563eb]/25 transition-colors duration-150`}
       />
       <label
         htmlFor={id}
-        className="pointer-events-none absolute left-3 top-0 -translate-y-1/2 px-1 text-[12px] font-medium bg-white dark:bg-[#19191b] text-[#525252] dark:text-[#a1a1a6] transition-[top,font-size,color] duration-150 ease-unslop peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-[14px] peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#737373] dark:peer-placeholder-shown:text-[#85858b] peer-focus:top-0 peer-focus:text-[12px] peer-focus:font-medium peer-focus:text-[#2563eb] dark:peer-focus:text-[#3b82f6]"
+        className="pointer-events-none absolute left-3.5 top-2 translate-y-0 text-[11px] font-medium bg-transparent text-[#525252] dark:text-[#a1a1a6] transition-[top,transform,font-size,color] duration-150 ease-unslop peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[14px] peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#737373] dark:peer-placeholder-shown:text-[#a1a1a6] peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-[#2563eb] dark:peer-focus:text-[#60a5fa]"
       >
         {label}
       </label>
@@ -45,7 +45,7 @@ const FloatingField = ({
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? hideLabel : showLabel}
           title={visible ? hideLabel : showLabel}
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[6px] flex items-center justify-center text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150"
+          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[6px] flex items-center justify-center text-[#737373] dark:text-[#a1a1a6] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150"
         >
           {visible ? (
             <EyeOff size={16} strokeWidth={1.5} />
@@ -237,7 +237,7 @@ const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
 
       {/* Centered Auth Card */}
       <div className="relative z-10 flex-1 flex items-center justify-center py-8">
-        <div className="w-full max-w-[400px] bg-white/92 dark:bg-[#19191b]/92 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] rounded-[16px] p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-none page-enter">
+        <div className="w-full max-w-[400px] bg-white/75 dark:bg-[#141415]/55 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.12] rounded-[16px] p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.12)] page-enter">
           <div className="mb-6">
             <h1 className="text-[24px] font-medium tracking-[-0.02em] leading-[1.2] text-[#171717] dark:text-[#ededed]">
               {isLogin ? t.auth.signInTitle : t.auth.registerTitle}
