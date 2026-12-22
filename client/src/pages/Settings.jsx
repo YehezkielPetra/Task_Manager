@@ -1,81 +1,154 @@
 import React from 'react';
 import Swal from 'sweetalert2';
-import api from '../utils/api'; // Jika ingin hit API delete account
+import { Moon, Sun, Globe, Trash2, Check } from 'lucide-react';
+import api from '../utils/api';
+import { useLanguage } from '../utils/i18n';
+import HoldButton from '../components/HoldButton';
+import RubberSegment from '../components/RubberSegment';
 
-const Settings = ({ token, onLogout }) => {
-  
-  const handleDeleteAccount = () => {
-    Swal.fire({
-      title: 'Hapus Akun Permanen?',
-      text: "Seluruh tugas, tim, dan data profil Anda akan dihapus selamanya. Tindakan ini tidak dapat dibatalkan!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Ya, Hapus Akun Saya',
-      cancelButtonText: 'Batal'
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          // Kamu perlu membuat endpoint DELETE /api/user di backend jika ingin ini jalan
-          // await api.delete('/user', { headers: { Authorization: `Bearer ${token}` } });
-          
-          Swal.fire('Terhapus!', 'Akun Anda telah dihapus.', 'success');
-          onLogout(); // Paksa logout setelah hapus akun
-        } catch (err) {
-          Swal.fire('Error', 'Gagal menghapus akun. Silakan coba lagi.', 'error');
-        }
-      }
-    });
+const Settings = ({ token, onLogout, isDarkMode, setIsDarkMode }) => {
+  const { lang, setLang, t } = useLanguage();
+
+  const handleDeleteAccount = async () => {
+    try {
+      await api.delete('/user', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      await Swal.fire({
+        icon: 'success',
+        title: t.settings.deletedTitle,
+        text: t.settings.deletedText,
+        timer: 1400,
+        showConfirmButton: false,
+      });
+      onLogout();
+    } catch {
+      Swal.fire({ icon: 'error', title: t.settings.deleteError });
+    }
   };
 
   return (
-    <div className="max-w-2xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <h2 className="text-3xl font-black mb-10 dark:text-white tracking-tight">App Settings</h2>
-      
-      <div className="space-y-6">
-        <section className="bg-white dark:bg-zinc-900 p-8 rounded-[2rem] border border-slate-100 dark:border-zinc-800 shadow-sm">
-          <h4 className="font-bold mb-6 dark:text-white text-lg">General Preferences</h4>
-          
-          <div className="space-y-6">
-            {/* Email Notifications */}
-            <div className="flex justify-between items-center group">
-              <div>
-                <p className="font-bold text-sm dark:text-white group-hover:text-blue-600 transition-colors">Email Notifications</p>
-                <p className="text-xs text-slate-400">Terima ringkasan tugas harian melalui email.</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" defaultChecked />
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
-            </div>
+    <div className="max-w-xl space-y-6 page-enter">
+      <div>
+        <h1 className="text-[28px] sm:text-[32px] font-medium tracking-[-0.02em] leading-[1.15] text-[#171717] dark:text-[#ededed]">
+          {t.settings.title}
+        </h1>
+        <p className="text-[14px] text-[#525252] dark:text-[#a1a1a6] mt-1">
+          {t.settings.subtitle}
+        </p>
+      </div>
 
-            {/* Auto-Archive */}
-            <div className="flex justify-between items-center pt-6 border-t dark:border-zinc-800 group">
-              <div>
-                <p className="font-bold text-sm dark:text-white group-hover:text-blue-600 transition-colors">Auto-Archive Done Tasks</p>
-                <p className="text-xs text-slate-400">Pindahkan tugas ke History secara otomatis setelah 7 hari.</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" />
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
+      {/* Preferences */}
+      <section className="bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] rounded-[14px] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none">
+        <h2 className="text-[15px] font-medium text-[#171717] dark:text-[#ededed] mb-5">
+          {t.settings.preferencesTitle}
+        </h2>
+
+        <div className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+          {/* Appearance */}
+          <div className="pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-[14px] font-medium text-[#171717] dark:text-[#ededed]">
+                {t.settings.appearanceLabel}
+              </p>
+              <p className="text-[13px] text-[#737373] dark:text-[#85858b] mt-0.5">
+                {t.settings.appearanceDesc}
+              </p>
+            </div>
+            <div className="self-start sm:self-auto shrink-0">
+              <RubberSegment
+                aria-label={t.settings.appearanceLabel}
+                items={[
+                  {
+                    value: 'light',
+                    label: t.settings.lightMode,
+                    icon: <Sun size={14} strokeWidth={1.5} />,
+                  },
+                  {
+                    value: 'dark',
+                    label: t.settings.darkMode,
+                    icon: <Moon size={14} strokeWidth={1.5} />,
+                  },
+                ]}
+                value={isDarkMode ? 'dark' : 'light'}
+                onChange={(val) => setIsDarkMode(val === 'dark')}
+                size="md"
+                radius={11}
+                inset={3}
+              />
             </div>
           </div>
-        </section>
 
-        {/* Danger Zone */}
-        <section className="bg-red-50 dark:bg-red-900/10 p-8 rounded-[2.5rem] border border-red-100 dark:border-red-900/20">
-          <h4 className="font-bold mb-2 text-red-600">Danger Zone</h4>
-          <p className="text-xs text-red-400 mb-6 font-medium">Menghapus akun akan menghapus seluruh data tim, history, dan tugas Anda secara permanen dari server kami.</p>
-          <button 
-            onClick={handleDeleteAccount}
-            className="bg-red-600 text-white px-8 py-3 rounded-2xl text-sm font-bold hover:bg-red-700 transition-all active:scale-95 shadow-lg shadow-red-500/20"
-          >
-            Delete My Account
-          </button>
-        </section>
-      </div>
+          {/* Language */}
+          <div className="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-[14px] font-medium text-[#171717] dark:text-[#ededed] flex items-center gap-2">
+                <Globe
+                  size={15}
+                  strokeWidth={1.5}
+                  className="text-[#737373] dark:text-[#85858b]"
+                />
+                <span>{t.settings.languageLabel}</span>
+              </p>
+              <p className="text-[13px] text-[#737373] dark:text-[#85858b] mt-0.5">
+                {t.settings.languageDesc}
+              </p>
+            </div>
+            <div className="self-start sm:self-auto shrink-0">
+              <RubberSegment
+                aria-label={t.settings.languageLabel}
+                items={[
+                  { value: 'en', label: 'English' },
+                  { value: 'id', label: 'Indonesia' },
+                ]}
+                value={lang}
+                onChange={(val) => setLang(val)}
+                size="md"
+                radius={11}
+                inset={3}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Danger Zone */}
+      <section className="bg-white dark:bg-[#19191b] border border-[#dc2626]/25 dark:border-[#e5484d]/25 rounded-[14px] p-6">
+        <h2 className="text-[15px] font-medium text-[#dc2626] dark:text-[#e5484d]">
+          {t.settings.dangerTitle}
+        </h2>
+        <p className="text-[13px] text-[#525252] dark:text-[#a1a1a6] mt-1.5 mb-5">
+          {t.settings.dangerDesc}
+        </p>
+        <HoldButton
+          doneLabel={t.settings.deletedLabel}
+          icon={<Trash2 size={14} strokeWidth={1.5} />}
+          doneIcon={<Check size={14} strokeWidth={1.75} />}
+          backgroundColor="#27272a"
+          fillColor="#dc2626"
+          textColor="#f5f5f5"
+          fillTextColor="#ffffff"
+          size="md"
+          radius={10}
+          holdTime={2000}
+          wave
+          glow
+          resetAfter={1500}
+          onHold={handleDeleteAccount}
+          onTap={() =>
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'info',
+              title: t.settings.holdToDelete,
+              timer: 1500,
+              showConfirmButton: false,
+            })
+          }
+        >
+          {t.settings.holdToDelete}
+        </HoldButton>
+      </section>
     </div>
   );
 };

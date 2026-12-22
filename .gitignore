@@ -1,0 +1,16 @@
+# Local portable PostgreSQL & data
+.pgsql/
+.pgdata/
+.pg.log
+
+# Python backend
+backend/.venv/
+backend/.env
+backend/**/__pycache__/
+*.pyc
+
+# Node / Client
+node_modules/
+client/dist/
+client/.env
+server/.env

@@ -1,23 +1,78 @@
 import React, { useState } from 'react';
-import Swal from 'sweetalert2'; 
-import api from '../utils/api'; // Menggunakan instance api baru
+import Swal from 'sweetalert2';
+import { Moon, Sun, Eye, EyeOff } from 'lucide-react';
+import api from '../utils/api';
+import { useLanguage } from '../utils/i18n';
+import RubberSegment from '../components/RubberSegment';
 
-const Auth = ({ setToken, setUser }) => {
+const FloatingField = ({
+  id,
+  label,
+  type = 'text',
+  value,
+  onChange,
+  required,
+  showLabel,
+  hideLabel,
+}) => {
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === 'password';
+  const actualType = isPassword ? (visible ? 'text' : 'password') : type;
+
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={actualType}
+        placeholder=" "
+        required={required}
+        value={value}
+        onChange={onChange}
+        className={`peer w-full h-11 pl-3.5 ${
+          isPassword ? 'pr-10' : 'pr-3.5'
+        } rounded-[8px] bg-white dark:bg-[#19191b] border border-black/[0.12] dark:border-white/[0.12] text-[14px] text-[#171717] dark:text-[#ededed] focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20 transition-colors duration-150`}
+      />
+      <label
+        htmlFor={id}
+        className="pointer-events-none absolute left-3 top-0 -translate-y-1/2 px-1 text-[12px] font-medium bg-white dark:bg-[#19191b] text-[#525252] dark:text-[#a1a1a6] transition-[top,font-size,color] duration-150 ease-unslop peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-[14px] peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#737373] dark:peer-placeholder-shown:text-[#85858b] peer-focus:top-0 peer-focus:text-[12px] peer-focus:font-medium peer-focus:text-[#2563eb] dark:peer-focus:text-[#3b82f6]"
+      >
+        {label}
+      </label>
+      {isPassword && (
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? hideLabel : showLabel}
+          title={visible ? hideLabel : showLabel}
+          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[6px] flex items-center justify-center text-[#737373] dark:text-[#85858b] hover:text-[#171717] dark:hover:text-[#ededed] transition-colors duration-150"
+        >
+          {visible ? (
+            <EyeOff size={16} strokeWidth={1.5} />
+          ) : (
+            <Eye size={16} strokeWidth={1.5} />
+          )}
+        </button>
+      )}
+    </div>
+  );
+};
+
+const Auth = ({ onSignInSuccess, isDarkMode, setIsDarkMode }) => {
+  const { lang, setLang, t } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
-  const [formData, setFormData] = useState({ 
-    username: '', 
-    email: '', 
-    password: '', 
-    rePassword: '' 
+  const [formData, setFormData] = useState({
+    username: '',
+    email: '',
+    password: '',
+    rePassword: '',
   });
 
-  const validateEmail = (email) => {
-    return String(email)
+  const validateEmail = (email) =>
+    String(email)
       .toLowerCase()
       .match(
         /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
       );
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,150 +81,173 @@ const Auth = ({ setToken, setUser }) => {
       if (!validateEmail(formData.email)) {
         return Swal.fire({
           icon: 'error',
-          title: 'Email Tidak Valid',
-          text: 'Harap gunakan format email yang benar',
-          confirmButtonColor: '#2563eb'
+          title: t.auth.invalidEmailTitle,
+          text: t.auth.invalidEmailText,
+          confirmButtonColor: '#2563eb',
         });
       }
       if (formData.password !== formData.rePassword) {
         return Swal.fire({
           icon: 'warning',
-          title: 'Password Tidak Cocok',
-          text: 'Pastikan Re-enter Password sama dengan Password Anda.',
-          confirmButtonColor: '#2563eb'
+          title: t.auth.passwordMismatchTitle,
+          text: t.auth.passwordMismatchText,
+          confirmButtonColor: '#2563eb',
         });
       }
     }
 
-    // TENTUKAN ENDPOINT BERDASARKAN MODE
     const endpoint = isLogin ? '/login' : '/register';
-    
+
     try {
       Swal.showLoading();
-      
-      // MENGGUNAKAN API INSTANCE
       const res = await api.post(endpoint, formData);
-      
-      Swal.close(); 
+      Swal.close();
 
       if (isLogin) {
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('user', JSON.stringify(res.data.user));
-        
-        setToken(res.data.token);
-        setUser(res.data.user);
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Login Berhasil',
-          text: `Selamat datang kembali, ${res.data.user.username}!`,
-          timer: 2000,
-          showConfirmButton: false
-        });
+        onSignInSuccess(res.data.token, res.data.user);
       } else {
         Swal.fire({
           icon: 'success',
-          title: 'Registrasi Berhasil',
-          text: 'Akun Anda telah terdaftar. Silakan login sekarang.',
-          confirmButtonColor: '#2563eb'
+          title: t.auth.registerSuccessTitle,
+          text: t.auth.registerSuccessText,
+          confirmButtonColor: '#2563eb',
         });
-        setIsLogin(true); 
+        setIsLogin(true);
       }
     } catch (err) {
       Swal.fire({
         icon: 'error',
-        title: 'Gagal',
-        // Jika server online memberikan respon error, tampilkan pesannya
-        text: err.response?.data?.message || "Terjadi kesalahan pada koneksi server.",
-        confirmButtonColor: '#ef4444'
+        title: t.auth.errorTitle,
+        text: err.response?.data?.message || t.auth.connectionError,
+        confirmButtonColor: '#dc2626',
       });
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-zinc-950 p-6 font-sans">
-      <div className="w-full max-w-md bg-white dark:bg-zinc-900 p-10 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-zinc-800 transition-all duration-500">
-        
-        <div className="flex flex-col items-center mb-10">
-          <div className="w-14 h-14 bg-blue-600 rounded-2xl mb-4 shadow-xl shadow-blue-500/30 flex items-center justify-center text-white text-2xl font-black">
+    <div className="min-h-screen flex flex-col bg-[#fafafa] dark:bg-[#141415] text-[#171717] dark:text-[#ededed] px-4 py-6 transition-colors duration-200 ease-unslop">
+      {/* Top utility bar */}
+      <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-6 h-6 rounded-[6px] bg-[#2563eb] flex items-center justify-center text-white text-[13px] font-semibold">
             T
           </div>
-          <h2 className="text-3xl font-black tracking-tighter dark:text-white uppercase">
-            Task<span className="text-blue-600">.</span>Flow
-          </h2>
-          <p className="text-slate-400 text-sm mt-2 font-medium">
-            {isLogin ? 'Sign in to manage your workspace' : 'Create your business account'}
-          </p>
+          <span className="text-[16px] font-semibold tracking-[-0.01em]">
+            Task.Flow
+          </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-widest">Username</label>
-            <input 
-              type="text" 
-              placeholder="e.g. yehezkiel" 
+        <div className="flex items-center gap-2">
+          <RubberSegment
+            aria-label={t.nav.language}
+            items={[
+              { value: 'en', label: 'EN' },
+              { value: 'id', label: 'ID' },
+            ]}
+            value={lang}
+            onChange={(val) => setLang(val)}
+            size="sm"
+            radius={9}
+            inset={3}
+          />
+
+          <button
+            type="button"
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            aria-label={t.nav.toggleTheme}
+            className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[#525252] dark:text-[#a1a1a6] hover:bg-black/[0.05] dark:hover:bg-white/[0.06] transition-colors duration-150"
+          >
+            {isDarkMode ? (
+              <Sun size={16} strokeWidth={1.5} />
+            ) : (
+              <Moon size={16} strokeWidth={1.5} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Centered Auth Card */}
+      <div className="flex-1 flex items-center justify-center py-8">
+        <div className="w-full max-w-[400px] bg-white dark:bg-[#19191b] border border-black/[0.08] dark:border-white/[0.08] rounded-[16px] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none page-enter">
+          <div className="mb-6">
+            <h1 className="text-[24px] font-medium tracking-[-0.02em] leading-[1.2] text-[#171717] dark:text-[#ededed]">
+              {isLogin ? t.auth.signInTitle : t.auth.registerTitle}
+            </h1>
+            <p className="text-[14px] text-[#525252] dark:text-[#a1a1a6] mt-1.5">
+              {isLogin ? t.auth.signInSubtitle : t.auth.registerSubtitle}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <FloatingField
+              id="auth-username"
+              label={t.auth.username}
+              type="text"
               required
-              className="w-full bg-slate-50 dark:bg-zinc-800 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500/50 transition-all dark:text-white border border-transparent focus:border-blue-500"
               value={formData.username}
-              onChange={(e) => setFormData({...formData, username: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, username: e.target.value })
+              }
             />
-          </div>
 
-          {!isLogin && (
-            <div className="space-y-1 animate-in slide-in-from-top-2 duration-300">
-              <label className="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-widest">Email Address</label>
-              <input 
-                type="email" 
-                placeholder="name@company.com" 
+            {!isLogin && (
+              <FloatingField
+                id="auth-email"
+                label={t.auth.email}
+                type="email"
                 required
-                className="w-full bg-slate-50 dark:bg-zinc-800 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500/50 transition-all dark:text-white border border-transparent focus:border-blue-500"
                 value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
               />
-            </div>
-          )}
+            )}
 
-          <div className="space-y-1">
-            <label className="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-widest">Password</label>
-            <input 
-              type="password" 
-              placeholder="••••••••" 
+            <FloatingField
+              id="auth-password"
+              label={t.auth.password}
+              type="password"
               required
-              className="w-full bg-slate-50 dark:bg-zinc-800 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500/50 transition-all dark:text-white border border-transparent focus:border-blue-500"
+              showLabel={t.auth.showPassword}
+              hideLabel={t.auth.hidePassword}
               value={formData.password}
-              onChange={(e) => setFormData({...formData, password: e.target.value})}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
             />
-          </div>
 
-          {!isLogin && (
-            <div className="space-y-1 animate-in slide-in-from-top-2 duration-300">
-              <label className="text-[10px] font-bold text-slate-400 uppercase ml-2 tracking-widest">Re-enter Password</label>
-              <input 
-                type="password" 
-                placeholder="••••••••" 
+            {!isLogin && (
+              <FloatingField
+                id="auth-confirm-password"
+                label={t.auth.confirmPassword}
+                type="password"
                 required
-                className="w-full bg-slate-50 dark:bg-zinc-800 p-4 rounded-2xl outline-none focus:ring-2 ring-blue-500/50 transition-all dark:text-white border border-transparent focus:border-blue-500"
+                showLabel={t.auth.showPassword}
+                hideLabel={t.auth.hidePassword}
                 value={formData.rePassword}
-                onChange={(e) => setFormData({...formData, rePassword: e.target.value})}
+                onChange={(e) =>
+                  setFormData({ ...formData, rePassword: e.target.value })
+                }
               />
-            </div>
-          )}
+            )}
 
-          <button 
-            type="submit" 
-            className="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 active:scale-[0.98] mt-4"
-          >
-            {isLogin ? 'Sign In' : 'Create Account'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              className="w-full h-10 mt-1 rounded-[8px] bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-[14px] font-medium transition-colors duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#19191b]"
+            >
+              {isLogin ? t.auth.signIn : t.auth.createAccount}
+            </button>
+          </form>
 
-        <div className="mt-8 pt-6 border-t border-slate-100 dark:border-zinc-800 text-center">
-          <button 
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-sm font-bold text-slate-500 dark:text-zinc-400 hover:text-blue-600 transition-colors"
-          >
-            {isLogin ? 'New here? Create an account' : 'Already have an account? Login'}
-          </button>
+          <div className="mt-6 pt-5 border-t border-black/[0.08] dark:border-white/[0.08] text-center">
+            <button
+              type="button"
+              onClick={() => setIsLogin(!isLogin)}
+              className="text-[13px] font-medium text-[#525252] dark:text-[#a1a1a6] hover:text-[#2563eb] dark:hover:text-[#3b82f6] transition-colors duration-150"
+            >
+              {isLogin ? t.auth.switchToRegister : t.auth.switchToLogin}
+            </button>
+          </div>
         </div>
       </div>
     </div>

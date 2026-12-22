@@ -1,58 +1,54 @@
-# 🚀 Task Management System (Kanban Board)
+# Task Management System (Kanban Board)
 
-Aplikasi manajemen tugas berbasis web dengan antarmuka **Kanban Board** yang modern. Dilengkapi dengan sistem autentikasi, manajemen profil (termasuk upload foto), dark mode yang persisten, dan fitur history tugas.
+Stack: **React (Vite + Tailwind)** · **FastAPI** · **PostgreSQL (Local)**
 
-## ✨ Fitur Utama
+Fitur: login/register (JWT), Kanban (`todo` / `in progress` / `done`), history, profil + foto, dark mode, tim (undang, terima, kick, bubarkan), tugas tim, dan hapus akun.
 
--   **Dashboard** – Ringkasan aktivitas dan status tugas.
--   **Kanban Board** – Kelola tugas dengan kolom *To Do*, *In Progress*, dan *Done*.
--   **Undo & Redo Phase** – Kemampuan untuk memajukan atau memundurkan fase tugas.
--   **History Tasks** – Rekam jejak tugas yang telah diselesaikan (Done).
--   **User Auth** – Sistem login dan register menggunakan JWT (JSON Web Token).
--   **Profile Management** – Update username, password, dan foto profil (Base64 support).
--   **Persistent Dark Mode** – Tema gelap yang tetap aktif meskipun halaman di-refresh.
--   **Responsive Design** – Tampilan elegan dengan Tailwind CSS dan animasi transisi.
+## Cara Menjalankan Secara Lokal (1 Perintah)
 
-## 🛠️ Teknologi yang Digunakan
+Folder ini sudah dilengkapi portable PostgreSQL 16.9 (`.pgsql/`), data directory (`.pgdata/`), virtual environment Python (`backend/.venv/`), dan `client/node_modules/`.
 
-### Frontend:
--   **React.js** (Vite)
--   **Tailwind CSS** (Styling)
--   **Axios** (API Requests)
--   **SweetAlert2** (Notifikasi/Pop-up)
--   **Lucide React / Emojis** (Icons)
+Jalankan di PowerShell dari root folder proyek:
 
-### Backend:
--   **Node.js & Express**
--   **MySQL** (Database)
--   **JSON Web Token** (Authentication)
--   **Bcrypt** (Password Hashing)
--   **MySQL2** (Database Driver)
+```powershell
+.\start-local.ps1
+```
 
-## 📦 Instalasi
+Layanan yang aktif:
+- **Frontend (React):** http://localhost:5173
+- **Backend (FastAPI):** http://localhost:5000
+- **API Docs (Swagger):** http://localhost:5000/docs
+- **PostgreSQL (Local):** `localhost:5433`, database `task_management` (user/pass: `postgres`/`postgres`)
 
-### 1. Persiapan Database
-1.  Buka **phpMyAdmin** atau MySQL Client lainnya.
-2.  Buat database baru dengan nama `task_management`.
-3.  Jalankan query berikut untuk membuat tabel:
+Untuk menghentikan PostgreSQL lokal:
 
-```sql
-CREATE TABLE users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  photo_profile LONGTEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+```powershell
+.\stop-local.ps1
+```
 
-CREATE TABLE tasks (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(255) NOT NULL,
-  description TEXT,
-  status ENUM('todo', 'in progress', 'done') DEFAULT 'todo',
-  creator_id INT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE CASCADE
-);
+## Menjalankan Manual (Per Service)
 
+### 1. PostgreSQL Lokal
+```powershell
+.\.pgsql\bin\pg_ctl.exe -D .pgdata -l .pg.log -o "-p 5433" -w start
+```
+Tabel (`users`, `teams`, `team_members`, `tasks`) dibuat otomatis oleh FastAPI saat start.
+
+### 2. Backend (FastAPI)
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 5000
+```
+
+### 3. Frontend (React)
+```powershell
+cd client
+npm run dev
+```
+Frontend memakai `http://localhost:5000/api` secara default (ubah dengan `VITE_API_URL` jika perlu).
+
+## Menjalankan Automated Tests (Backend)
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```
